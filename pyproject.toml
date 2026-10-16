@@ -1,0 +1,19 @@
+[project]
+name = "musicstand"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Pooky", email = "pooky12332@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.143.2",
+]
+
+[project.scripts]
+musicstand = "musicstand:main"
+
+[build-system]
+requires = ["uv_build>=0.12.16,<0.13.0"]
+build-backend = "uv_build"
