@@ -1,0 +1,23 @@
+html {
+	font-family: Consolas;
+}
+
+.albumCont {
+	border: solid black 1px;
+}
+
+.albumHeader {
+	color: #2b7a78; 
+	margin-top: 0;
+}
+
+.albumInfo {
+	font-size: 1.2em;
+	margin: 0px;
+}
+
+.albumInfoC {
+	margin-bottom: 0px;
+	font-size: 1em;
+	color: #888;
+}
