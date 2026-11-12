@@ -11,9 +11,12 @@ import requests
 import asyncio
 import cv2
 
+## Local Imports ##
+import database as db
+
+## FastAPI App ##
 app = FastAPI()
 
-## Adding CORS ##
 # We need this allow the websocket between the camera and the frontend to talk to eachother
 app.add_middleware(
 	CORSMiddleware,
@@ -23,9 +26,12 @@ app.add_middleware(
 	allow_headers=["*"]
 )
 
+# Mount all our files
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/scripts", StaticFiles(directory="scripts"), name="scripts")
 templates = Jinja2Templates(directory="templates")
+
+
 
 ## Connection Manager ##
 # Manages the websocket for the frontend to listen to
@@ -73,6 +79,8 @@ def albumLookup(bcode):
 			"coverUrl": album_info.get("artworkUrl100"),
 			"trackCount": album_info.get("trackCount"),
 			"releaseDate": album_info.get("releaseDate"),
+			"playedLast": album_info.get("playedLast"),
+			"playCount": album_info.get("playCount"),
 			"ean13": bcode
 		}
 	# Handle basic fetch errs
@@ -86,8 +94,6 @@ def albumLookup(bcode):
 
 ## Camera Functions ##
 def cameraLoop():
-  global latest_frame
-
   print("[+] Starting camera loop...")
   webcam = Webcam(src=0, w=1080)
   last_code = None
@@ -109,7 +115,10 @@ def cameraLoop():
         album_data = albumLookup(code)
 
         if album_data:
-          # Send data to async event loop to broadcast via WebSocket
+        	# Send to the databse
+          db.saveAlbum(album_data)
+
+          # Then send data to async event loop to broadcast via WebSocket
           asyncio.run_coroutine_threadsafe(manager.broadcast(album_data), loop)
 
 
@@ -120,20 +129,30 @@ def startup_event():
   global loop
   loop = asyncio.get_running_loop()
 
+  # Init our database
+  db.init()
+
   # Run the scanner in a background thread
   t = threading.Thread(target=cameraLoop, daemon=True)
   t.start()
 
 @app.get("/", response_class=HTMLResponse)
 def read_root(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+  return templates.TemplateResponse(request, "index.html")
+
+@app.get("/collection", response_class=HTMLResponse)
+def read_collection(request: Request):
+	albums = db.getAllAlbums()
+
+	return templates.TemplateResponse(request, "collection.html", {"albums": albums})
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    await manager.connect(websocket)
-    try:
-        while True:
-            await websocket.receive_text() # Keep connection alive
+  await manager.connect(websocket)
 
-    except WebSocketDisconnect:
-        manager.disconnect(websocket)
+  try:
+    while True:
+      await websocket.receive_text() # Keep connection alive
+
+  except WebSocketDisconnect:
+    manager.disconnect(websocket)
