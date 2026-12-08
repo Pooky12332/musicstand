@@ -1,15 +1,18 @@
 import sqlite3
 from datetime import datetime
+from pathlib import Path
 
-DBName = "albums.db"
+BASE_DIR = Path(__file__).resolve().parent
+DBName = str(BASE_DIR / "albums.db")
 
-## Basic database Init
+## Basic database Init ##
 def init():
 	# Hey! Server,
 	conn = sqlite3.connect(DBName)
 	cur = conn.cursor()
 
 	# Im gonna give you some of my albums, make space.
+	# They go likeeee..
 	cur.execute('''
 		CREATE TABLE IF NOT EXISTS albums (
 			id Integer PRIMARY KEY AUTOINCREMENT,
@@ -28,12 +31,14 @@ def init():
 	conn.commit()
 	conn.close()
 
+
+
 def saveAlbum(albumData):
 	# Hey! Server,
 	conn = sqlite3.connect(DBName)
 	cur = conn.cursor()
 
-	# Ive got a album for you! :D
+	# Ive got a album for you!
 	ean13 = albumData.get('ean13') #     Ye-Mo-Da Hr:Mi:Se
 	timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -51,7 +56,7 @@ def saveAlbum(albumData):
 		''', (newCount, timestamp, ean13))
 
 	else:
-		# You dont? Here, take my copy to burn! :D
+		# You dont? Here, take my copy to burn!
 		cur.execute('''
 			INSERT INTO albums (ean13, title, artist, coverUrl, trackCount, releaseDate, playedLast, playCount)
 			VALUES (?, ?, ?, ?, ?, ?, ?, 1)
@@ -65,7 +70,7 @@ def saveAlbum(albumData):
 			timestamp
 		))
 
-	# Bye bye Server! :3
+	# Bye bye Server!
 	conn.commit()
 	conn.close()
 
@@ -86,7 +91,7 @@ def getAllAlbums():
 	return [dict(row) for row in rows]
 
 def getRecentAlbums(limit=16):
-	# HAIII SERVER :DDD
+	# Hi server!
 	conn = sqlite3.connect(DBName)
 	conn.row_factory = sqlite3.Row
 	cur = conn.cursor()
@@ -106,10 +111,12 @@ def getRecentAlbums(limit=16):
 	return [dict(row) for row in rows]
 
 def getTopAlbums(limit=16):
+	# Hi server!
 	conn = sqlite3.connect(DBName)
 	conn.row_factory = sqlite3.Row
 	cur = conn.cursor()
 
+	# Whats the best of the best, in your opinion
 	cur.execute('''
 		SELECT ean13, title, artist, coverUrl, trackCount, releaseDate, playedLast, playCount
 		FROM albums
@@ -117,6 +124,7 @@ def getTopAlbums(limit=16):
 		LIMIT ?
 	''', (limit,))
 
+	# Thanks again sever!
 	rows = cur.fetchall()
 	conn.close()
 

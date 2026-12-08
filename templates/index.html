@@ -1,25 +1,51 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-	<title>Webcam</title>
+  <title>MusicStand</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-	<link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-	
+  <nav class="navbar">
+    <a href="/" class="active">Home</a>
+    <a href="/collection">Collection</a>
+  </nav>
+
+  <main class="albumCont" id="album-cont" aria-live="polite">
+    <p class="waiting">Waiting for a scan</p>
+    <p class="albumInfoC">Hold a CD or vinyl barcode up to the camera.</p>
+  </main>
+
+  <div class="pageCont" id="recent">
+    <h2 class="recentHeader">Listen to again...</h2>
+
+    <div class="recentGrid">
+      {% for album in recent %}
+
+      <article class="recentCard">
+        {% if album.coverUrl %}
+        <img src="{{ album.coverUrl|replace('100x100bb', '300x300bb') }}" alt="">
+        {% else %}
+        <img alt="">
+        {% endif %}
+
+        <div class="info">
+          <h3 title="{{ album.title }}">{{ album.title or 'Unknown title' }}</h3>
+          <p class="artist" title="{{ album.artist }}">{{ album.artist or 'Unknown artist' }}</p>
+          <p class="meta">Last listened to: {{ (album.playedLast or 'never')|string|truncate(10, True, '', 0) }}</p>
+        </div>
+      </article>
+
+      {% else %}
+
+      <p class="empty">Nothing played yet — scan an album to get started.</p>
+
+      {% endfor %}
+    </div>
+  </div>
+
+  <script src="/scripts/fetchAlbum.js"></script>
+  <script src="/scripts/recentAlbums.js"></script>
 </body>
-	<div class="navbar">
-		<a href="./">Home</a>
-		<a href="./collection/">Collection</a>
-	</div>
-
-	<div class="albumCont" id="album-cont">
-		<p>Waiting for a scan</p>
-	</div>
-
-	<script src="/scripts/fetchAlbum.js"></script>
 </html>
